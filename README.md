@@ -8,11 +8,11 @@ The system is designed around the **LILYGO T-Call V1.4 with ESP32 and integrated
 
 > **Scope:** Amnora provides ergonomic workload awareness and a way to request assistance. It is not a medical device, does not diagnose illness or predict injury, and cannot guarantee that an SMS will be delivered or acted upon.
 
-[Phase 2 deployment guide](docs/phase2-deployment.md) | [Architecture](docs/architecture.md) | [Hardware](docs/hardware.md) | [Wiring](docs/wiring.md) | [Firmware](firmware/) | [Diagrams](diagrams/)
+[Deployment guide](docs/deployment-guide.md) | [Architecture](docs/architecture.md) | [Hardware](docs/hardware.md) | [Wiring](docs/wiring.md) | [Firmware](firmware/) | [Diagrams](diagrams/)
 
-### Phase 2 status
+### Deployment status
 
-The repository includes ESP32 firmware, architecture and hardware documentation, and a Phase 2 bring-up and demonstration guide. The public configuration deliberately leaves optional peripheral GPIOs unassigned, load-cell scale factors at zero, and the emergency number as a placeholder. Record the actual board, wiring, calibration, and demonstrated behavior in the deployment guide before presenting the prototype.
+The repository includes ESP32 firmware, architecture and hardware documentation, and a bring-up and demonstration guide. The public configuration deliberately leaves optional peripheral GPIOs unassigned, load-cell scale factors at zero, and the emergency number as a placeholder. Record the actual board, wiring, calibration, and demonstrated behavior in the deployment guide before presenting the prototype.
 
 ---
 
@@ -122,7 +122,7 @@ The [wearable-placement diagram source](diagrams/wearable-placement.mmd) adds th
 ```text
 Amnora/
 |-- README.md
-|-- docs/                  # Architecture, hardware, wiring, Phase 2 deployment
+|-- docs/                  # Architecture, hardware, wiring, deployment guide
 |-- diagrams/              # Mermaid architecture and placement diagrams
 `-- firmware/
     |-- platformio.ini
@@ -153,7 +153,7 @@ At 115200 baud, the serial monitor accepts:
 
 Calibration runs inside the normal scheduler, so sensor acquisition and SOS processing continue while samples are collected. If calibration times out or the wearer moves during neutral capture, correct the condition and repeat it.
 
-Telemetry is emitted as one JSON object per line, about twice per second. It includes nullable sensor values, raw HX711 counts, sensor-health flags, calibration states, posture dwell, alert states, and SOS state/attempts. `null` indicates an invalid or unavailable measurement. After tare, place a known reference mass on one handle at a time and calculate `counts_per_kg = (loaded_counts - tare_counts) / known_mass_kg`. Set separate left and right constants in `firmware/include/config.h`. A zero calibration factor keeps that channel's kilogram value unavailable. See the [Phase 2 deployment guide](docs/phase2-deployment.md) for telemetry fields and demonstration flow.
+Telemetry is emitted as one JSON object per line, about twice per second. It includes nullable sensor values, raw HX711 counts, sensor-health flags, calibration states, posture dwell, alert states, and SOS state/attempts. `null` indicates an invalid or unavailable measurement. After tare, place a known reference mass on one handle at a time and calculate `counts_per_kg = (loaded_counts - tare_counts) / known_mass_kg`. Set separate left and right constants in `firmware/include/config.h`. A zero calibration factor keeps that channel's kilogram value unavailable. See the [deployment guide](docs/deployment-guide.md) for telemetry fields and demonstration flow.
 
 ## Build and configure
 
@@ -189,7 +189,3 @@ The SIM800L path depends on a valid SIM, cellular registration, operator support
 - [Adafruit SHT31 Arduino library](https://github.com/adafruit/Adafruit_SHT31) - SHT31 I2C driver.
 - [SparkFun MAX3010x Arduino library](https://github.com/sparkfun/SparkFun_MAX3010x_Sensor_Library) - MAX30102 device access.
 - [Bogde HX711 Arduino library](https://github.com/bogde/HX711) - HX711 ADC interface.
-
-## Phase 2 submission package
-
-The challenge requests a deployed technical prototype, a 4-minute presentation PDF, a 2-minute prototype demonstration video, and a GitHub repository. This repository provides the firmware, project documentation, diagrams, and a deployment/demo guide. Keep the hardware, calibration, measurements, and demonstrated features in the presentation and video consistent with the actual prototype.

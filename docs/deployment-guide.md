@@ -1,6 +1,6 @@
-# Phase 2 deployment and demonstration guide
+# Deployment and demonstration guide
 
-The Phase 2 challenge deliverables are a deployed technical prototype, a 4-minute presentation PDF, a 2-minute prototype demonstration video, and a GitHub repository. This guide connects the firmware and repository to those deliverables. It is a bring-up plan; record only configurations and results that were actually completed.
+This guide covers firmware setup, calibration, telemetry, and a demonstration workflow. Record only configurations and results that were actually completed.
 
 ## Current firmware configuration
 
@@ -43,31 +43,21 @@ The firmware emits one JSON object approximately every 500 ms. Numeric channels 
 
 The SOS states are `idle`, `cancel_window`, `modem_check`, `submitting`, `retry_wait`, `submitted`, and `failed`. `submitted` means the modem/network returned a submission response; it does not confirm delivery to a handset or a human response. A retry after an ambiguous timeout can produce a duplicate SMS.
 
-## Two-minute demonstration outline
+## Demonstration flow
 
 Adapt this outline to the hardware that is actually connected. Do not show simulated values as physical measurements.
 
-| Time | Demonstration |
+| Step | Demonstration |
 |---|---|
-| 0:00-0:20 | State the agricultural-work problem and show the assembled wearable and instrumented handle |
-| 0:20-0:45 | Show the controller, sensor placement, and the force path through the load cell |
-| 0:45-1:15 | Show live serial telemetry; demonstrate posture calibration and, if connected, an unloaded/known-load channel |
-| 1:15-1:35 | Show a local alert or explain the cue using the connected actuator |
-| 1:35-1:55 | Demonstrate the SOS cancel window, then a controlled SMS submission if network and recipient are available |
-| 1:55-2:00 | State one limitation and the next engineering step |
+| 1 | Introduce the agricultural-work problem and show the assembled wearable and instrumented handle |
+| 2 | Show the controller, sensor placement, and the force path through the load cell |
+| 3 | Show live serial telemetry; demonstrate posture calibration and, if connected, an unloaded/known-load channel |
+| 4 | Show a local alert or explain the cue using the connected actuator |
+| 5 | Demonstrate the SOS cancel window, then a controlled SMS submission if network and recipient are available |
+| 6 | State one limitation and the next engineering step |
 
 If a feature is not connected or was not demonstrated, identify it as such in narration and captions. Avoid presenting sensor values as accuracy results without a reference measurement.
 
-## Four-minute presentation PDF outline
-
-1. **Problem and users (0:00-0:40):** occupational-health need and the selected challenge track.
-2. **Solution and workflow (0:40-1:20):** Amnora wearable, instrumented handles, local feedback, and worker-initiated contact.
-3. **Engineering (1:20-2:15):** actual components, architecture, data validity, calibration, power, and safety boundaries.
-4. **Prototype and evidence (2:15-3:20):** show the deployed assembly, live telemetry, and only the checks actually performed.
-5. **Impact and next steps (3:20-4:00):** intended value, limitations, and realistic deployment work.
-
-Use the same board, sensors, pin map, and firmware behavior in the slides, video, README, and live prototype. Keep planned features visibly distinct from demonstrated features.
-
 ## Deployment record to complete
 
-Before submission, add the actual board revision and GPIO map, the configured sensor inventory, calibration references and factors, a short build/deployment record, photographs or a wiring image, and the exact video/presentation links if they are public. Report measured results with their reference instrument, conditions, sample count, and method. Do not invent accuracy, battery life, network coverage, SMS delivery, or user feedback.
+Add the actual board revision and GPIO map, configured sensor inventory, calibration references and factors, build/deployment record, and photographs or a wiring image. Report measured results with their reference instrument, conditions, sample count, and method. Do not invent accuracy, battery life, network coverage, SMS delivery, or user feedback.
