@@ -2,6 +2,16 @@
 
 #include <cstdint>
 
+#if defined(__has_include)
+#if __has_include("secrets.h")
+#include "secrets.h"
+#endif
+#endif
+
+#ifndef AMNORA_EMERGENCY_PHONE_NUMBER
+#define AMNORA_EMERGENCY_PHONE_NUMBER "+0000000000"
+#endif
+
 namespace config {
 constexpr uint32_t SERIAL_BAUD = 115200;
 constexpr uint32_t SAMPLE_PERIOD_MS = 50;
@@ -10,7 +20,7 @@ constexpr uint32_t SOS_RETRY_DELAY_MS = 15000;
 constexpr uint32_t SOS_MODEM_TIMEOUT_MS = 15000;
 constexpr uint32_t SOS_SMS_TIMEOUT_MS = 30000;
 constexpr uint8_t SOS_MAX_ATTEMPTS = 2;
-constexpr char EMERGENCY_PHONE_NUMBER[] = "+0000000000";  // Replace locally; do not commit personal data.
+constexpr char EMERGENCY_PHONE_NUMBER[] = AMNORA_EMERGENCY_PHONE_NUMBER;
 
 // Initial configurable reminders, not universal safety thresholds.
 constexpr float POSTURE_WARNING_DEG = 35.0f;

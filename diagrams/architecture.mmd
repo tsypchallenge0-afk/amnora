@@ -12,6 +12,7 @@ flowchart LR
     PPG[MAX30102<br/>I2C: 0x57]
     ENV[SHT31<br/>I2C: 0x44]
     BUTTONS[Guarded SOS + cancel buttons]
+    CALCMD[USB serial calibration commands<br/>c / z]
   end
 
   subgraph DEVICE[LILYGO T-Call V1.4]
@@ -21,17 +22,22 @@ flowchart LR
     QUALITY[Calibration + validity checks]
     FEATURES[Relative angle, dwell, per-handle load,<br/>pulse estimate, ambient conditions]
     RULES[Independent configurable reminders]
-    SOS[SOS confirmation + retry state machine]
+    SOS[SOS cancel window + bounded retry state]
     FEEDBACK[Vibration / buzzer / LED scheduler]
+    TELEMETRY[USB serial JSON telemetry<br/>values, validity, calibration, SOS state]
     ESP --> ACQ --> QUALITY --> FEATURES --> RULES
     ESP --> SOS
     RULES --> FEEDBACK
+    QUALITY --> TELEMETRY
+    FEATURES --> TELEMETRY
+    SOS --> TELEMETRY
   end
 
   IMU --> ACQ
   LOAD --> ACQ
   PPG --> ACQ
   ENV --> ACQ
+  CALCMD --> QUALITY
   BUTTONS --> SOS
 
   subgraph COMMS[Emergency communication]
@@ -46,6 +52,6 @@ flowchart LR
   MODEM -. status limit .-> RESULT
 
   class IMU,LOAD,PPG,ENV,BUTTONS sensor
-  class ESP,ACQ,QUALITY,FEATURES process
+  class ESP,ACQ,QUALITY,FEATURES,TELEMETRY,CALCMD process
   class RULES,FEEDBACK alert
   class SOS,MODEM,NETWORK,PERSON comm

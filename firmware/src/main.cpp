@@ -70,6 +70,29 @@ void reportHealth() {
                 latest.health.rightLoadCalibrated ? "yes" : "no");
 }
 
+const char* sosStateName(SosState state) {
+  switch (state) {
+    case SosState::Idle: return "idle";
+    case SosState::CancelWindow: return "cancel_window";
+    case SosState::ModemCheck: return "modem_check";
+    case SosState::Submitting: return "submitting";
+    case SosState::RetryWait: return "retry_wait";
+    case SosState::Submitted: return "submitted";
+    case SosState::Failed: return "failed";
+  }
+  return "unknown";
+}
+
+const char* calibrationStatusName(CalibrationStatus status) {
+  switch (status) {
+    case CalibrationStatus::Idle: return "idle";
+    case CalibrationStatus::Collecting: return "collecting";
+    case CalibrationStatus::Complete: return "complete";
+    case CalibrationStatus::Failed: return "failed";
+  }
+  return "unknown";
+}
+
 void reportSnapshot(uint32_t nowMs) {
   Serial.printf("{\"ms\":%lu,\"trunk_deg\":", static_cast<unsigned long>(nowMs));
   if (latest.relativeTrunkAngleDeg.valid) Serial.print(latest.relativeTrunkAngleDeg.value, 2);
@@ -95,9 +118,26 @@ void reportSnapshot(uint32_t nowMs) {
   Serial.print(F(",\"pulse_bpm\":"));
   if (latest.pulseBpm.valid) Serial.print(latest.pulseBpm.value, 1);
   else Serial.print(F("null"));
-  Serial.printf(",\"posture_alert\":%s,\"load_alert\":%s}\n",
+  Serial.printf(",\"bending_dwell_ms\":%lu,\"posture_alert\":%s,\"load_alert\":%s",
+                static_cast<unsigned long>(latest.bendingDwellMs),
                 latest.postureReminder ? "true" : "false",
                 latest.loadReminder ? "true" : "false");
+  Serial.printf(",\"neutral_calibration\":\"%s\",\"tare_calibration\":\"%s\","
+                "\"sos_state\":\"%s\",\"sos_attempts\":%u,\"sensor_health\":{"
+                "\"upper_imu\":%s,\"pelvis_imu\":%s,\"sht31\":%s,"
+                "\"max30102_initialized\":%s,\"left_hx711\":%s,\"right_hx711\":%s,"
+                "\"left_load_calibrated\":%s,\"right_load_calibrated\":%s}}\n",
+                calibrationStatusName(sensors.neutralCalibrationStatus()),
+                calibrationStatusName(sensors.tareCalibrationStatus()),
+                sosStateName(sos.state()), static_cast<unsigned>(sos.attempts()),
+                latest.health.upperImu ? "true" : "false",
+                latest.health.pelvisImu ? "true" : "false",
+                latest.health.environment ? "true" : "false",
+                latest.health.pulse ? "true" : "false",
+                latest.health.leftLoadCell ? "true" : "false",
+                latest.health.rightLoadCell ? "true" : "false",
+                latest.health.leftLoadCalibrated ? "true" : "false",
+                latest.health.rightLoadCalibrated ? "true" : "false");
 }
 
 void handleSerialCommand(char command, uint32_t nowMs) {

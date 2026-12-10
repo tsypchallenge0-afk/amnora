@@ -2,17 +2,17 @@
 
 **A wearable workload-awareness and emergency-support system for agricultural work**
 
-Amnora is a screen-free wearable system concept for women working in Tunisia's rural and peri-urban agricultural economy. It brings together posture sensing, load measurement through purpose-built carrying handles, ambient sensing, local feedback, and a physical SOS interface.
+Amnora is a screen-free wearable project for women working in Tunisia's rural and peri-urban agricultural economy. It brings together posture sensing, load measurement through purpose-built carrying handles, ambient sensing, local feedback, and a physical SOS interface.
 
 The system is designed around the **LILYGO T-Call V1.4 with ESP32 and integrated SIM800L**. Measurements are processed locally. The modem is reserved for emergency SMS; the design does not require a phone app, cloud service, display, GPS, or machine-learning model.
 
 > **Scope:** Amnora provides ergonomic workload awareness and a way to request assistance. It is not a medical device, does not diagnose illness or predict injury, and cannot guarantee that an SMS will be delivered or acted upon.
 
-[Architecture](docs/architecture.md) | [Hardware](docs/hardware.md) | [Wiring](docs/wiring.md) | [Firmware](firmware/) | [Diagrams](diagrams/)
+[Phase 2 deployment guide](docs/phase2-deployment.md) | [Architecture](docs/architecture.md) | [Hardware](docs/hardware.md) | [Wiring](docs/wiring.md) | [Firmware](firmware/) | [Diagrams](diagrams/)
 
-### Project status
+### Phase 2 status
 
-The repository contains the ESP32 firmware modules, system documentation, and design diagrams. The public configuration deliberately leaves optional peripheral GPIOs unassigned, load-cell scale factors at zero, and the emergency number as a placeholder. Complete the board-specific setup below before using the firmware with connected hardware.
+The repository includes ESP32 firmware, architecture and hardware documentation, and a Phase 2 bring-up and demonstration guide. The public configuration deliberately leaves optional peripheral GPIOs unassigned, load-cell scale factors at zero, and the emergency number as a placeholder. Record the actual board, wiring, calibration, and demonstrated behavior in the deployment guide before presenting the prototype.
 
 ---
 
@@ -49,9 +49,13 @@ flowchart LR
     Q[Validate signal and calibration]
     METRICS[Posture, handle-load, pulse, environment]
     RULES[Independent configurable rules]
-    SOS[SOS cancel window and retry state]
+    SOS[SOS cancel window and bounded retry]
+    TELEMETRY[USB serial JSON<br/>measurements + health + state]
     MCU --> ACQ --> Q --> METRICS --> RULES
     MCU --> SOS
+    Q --> TELEMETRY
+    METRICS --> TELEMETRY
+    SOS --> TELEMETRY
   end
 
   U --> ACQ
@@ -118,7 +122,7 @@ The [wearable-placement diagram source](diagrams/wearable-placement.mmd) adds th
 ```text
 Amnora/
 |-- README.md
-|-- docs/                  # Architecture, hardware inventory, wiring
+|-- docs/                  # Architecture, hardware, wiring, Phase 2 deployment
 |-- diagrams/              # Mermaid architecture and placement diagrams
 `-- firmware/
     |-- platformio.ini
@@ -149,7 +153,7 @@ At 115200 baud, the serial monitor accepts:
 
 Calibration runs inside the normal scheduler, so sensor acquisition and SOS processing continue while samples are collected. If calibration times out or the wearer moves during neutral capture, correct the condition and repeat it.
 
-Telemetry is emitted as one JSON object per line. Raw HX711 counts are included so the two handle channels can be calibrated independently. After tare, place a known reference mass on one handle at a time and calculate `counts_per_kg = (loaded_counts - tare_counts) / known_mass_kg`. Set separate left and right constants in `firmware/include/config.h`. A zero calibration factor keeps that channel's kilogram value unavailable.
+Telemetry is emitted as one JSON object per line, about twice per second. It includes nullable sensor values, raw HX711 counts, sensor-health flags, calibration states, posture dwell, alert states, and SOS state/attempts. `null` indicates an invalid or unavailable measurement. After tare, place a known reference mass on one handle at a time and calculate `counts_per_kg = (loaded_counts - tare_counts) / known_mass_kg`. Set separate left and right constants in `firmware/include/config.h`. A zero calibration factor keeps that channel's kilogram value unavailable. See the [Phase 2 deployment guide](docs/phase2-deployment.md) for telemetry fields and demonstration flow.
 
 ## Build and configure
 
@@ -162,6 +166,8 @@ Telemetry is emitted as one JSON object per line. Raw HX711 counts are included 
 7. Set task-specific alert thresholds in `firmware/include/config.h`.
 8. Set the emergency number locally. Keep personal phone numbers and SIM credentials out of public commits.
 9. Build and flash using PlatformIO after the board and pin configuration have been reviewed.
+
+For a private emergency destination, copy `firmware/include/secrets.example.h` to `firmware/include/secrets.h`, edit the number there, and keep `secrets.h` untracked. The built-in `+0000000000` placeholder is blocked by the modem transport.
 
 The sensor bus uses GPIO 21/22, which are also used by the T-Call's IP5306 power controller. Review the shared-bus pull-ups, voltage levels, addresses, and total capacitance in [hardware.md](docs/hardware.md) before connecting the sensor breakouts.
 
@@ -183,3 +189,7 @@ The SIM800L path depends on a valid SIM, cellular registration, operator support
 - [Adafruit SHT31 Arduino library](https://github.com/adafruit/Adafruit_SHT31) - SHT31 I2C driver.
 - [SparkFun MAX3010x Arduino library](https://github.com/sparkfun/SparkFun_MAX3010x_Sensor_Library) - MAX30102 device access.
 - [Bogde HX711 Arduino library](https://github.com/bogde/HX711) - HX711 ADC interface.
+
+## Phase 2 submission package
+
+The challenge requests a deployed technical prototype, a 4-minute presentation PDF, a 2-minute prototype demonstration video, and a GitHub repository. This repository provides the firmware, project documentation, diagrams, and a deployment/demo guide. Keep the hardware, calibration, measurements, and demonstrated features in the presentation and video consistent with the actual prototype.

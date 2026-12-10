@@ -94,3 +94,7 @@ Feedback uses short nonblocking pulse patterns. Posture and load reminders trigg
 - Modem errors and timeouts return to a bounded retry path. Local monitoring continues while modem replies are pending.
 - A timeout can be ambiguous: if the network accepted an SMS but its response was lost, a retry can submit a duplicate message.
 - The public default emergency number is intentionally invalid; configure a real contact privately before any live SOS use.
+
+## Runtime telemetry
+
+The serial interface emits a JSON snapshot approximately every 500 ms. Invalid numeric measurements are emitted as `null`. The snapshot includes relative trunk angle, per-handle load and raw counts, ambient temperature and humidity, pulse estimate, continuous posture dwell, alert flags, neutral/tare calibration state, SOS state/attempt count, and per-channel sensor health and load-calibration flags. `max30102_initialized` records driver initialization; pulse-estimate validity is represented separately by a numeric `pulse_bpm` value or `null`.
